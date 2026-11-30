@@ -7,8 +7,13 @@
 
 - Đây là repo **học tập** theo roadmap apply Backend Engineer (Mid) — xem roadmap trên Notion:
   https://app.notion.com/p/Roadmap-apply-NAB-Backend-Engineer-Mid-6-th-ng-416a572ea950816a863afe9ffe6942be
-- **Lý thuyết học bên Claude chat (claude.ai).** Trong Claude Code: mình mang ticket sang, tự code,
-  Claude review + viết test + làm git khi được nhờ. **Không tự dạy lý thuyết** nếu mình không hỏi.
+- **Học và làm đều ở đây.** Claude dẫn dắt cả lý thuyết lẫn thiết kế (đi từ bài toán business → tại sao → làm sao),
+  mình implement theo gợi ý; Claude review + viết test + làm git khi được nhờ.
+- Mình là **người mới** với mọi chủ đề trong roadmap. Mục tiêu: **hiểu bản chất** (tại sao làm vậy ngoài đời),
+  đủ chắc để sau này review được code người khác / AI sinh ra — không phải chỉ "làm theo cho chạy".
+- **Hai mục tiêu song song:** học lý thuyết **và** rèn tư duy làm project enterprise
+  (hiểu business → phân tích → thiết kế → implement → review). Bài nào cũng phải luyện cả hai.
+- Đang là **đi học, chưa phải đi làm**: giữ không khí nhẹ nhàng, không biến buổi học thành buổi bị hỏi bài.
 - Giao tiếp bằng **tiếng Việt**. Code, tên class, commit message bằng **tiếng Anh**.
 - Stack: Java 17, Maven multi-module, JUnit 5 + AssertJ. Module hiện có: `account-service`.
 
@@ -20,29 +25,71 @@
 | Test của bài N | `account-service/src/test/java/com/minibank/lessonN` | |
 
 Thứ tự Phase 1: 1 OOP · 2 Encapsulation · 3 Inheritance/Composition · 4 Polymorphism/Abstraction ✅ (ACC-04) ·
-5 SOLID S,O · 6 SOLID L,I,D · 7 Collections · 8 Generics · 9 Stream/Lambda · 10 Exception · 11 equals/hashCode ·
+5 SOLID S,O ✅ (ACC-05) · 6 SOLID L,I,D (bài đầu tiên học theo quy trình mới) · 7 Collections · 8 Generics · 9 Stream/Lambda · 10 Exception · 11 equals/hashCode ·
 12 Immutability · 13 Java 17+ · 14–16 Concurrency · 17 JVM → mini project Cinema seat booking.
 
-## Quy trình một ticket
+## Quy trình một bài học
 
-1. **Nhận ticket** (mình dán đề bài). Claude **chỉ gợi ý, không viết lời giải** — trừ `Main.java`
-   (scenario demo) nếu mình nhờ. Gợi ý theo 3 cấp khi mình xin: 💡 hướng đi → 🧱 skeleton → 🧩 code mẫu phần khó.
-   Với bài thiết kế: đưa 2–3 option kèm code sketch ngắn, mình chọn và giải thích, Claude nhận xét trade-off.
-2. **Branch:** `feature/ACC-xx-<mo-ta-ngan>` tạo từ `master` (Claude tạo nếu mình nhờ).
-3. **Review** khi mình báo "xong":
+**Nhịp học:** mỗi phần kiến thức mới là một "tiết" ~45 phút, **đi đủ 6 bước** bên dưới. Bài lớn (vd SOLID L,I,D)
+thì chia thành nhiều tiết, mỗi tiết một khái niệm. Mình nói "tạm ngưng" thì dừng, lần sau tiếp đúng bước đang dở.
+Giữ mỗi tiết gọn (ví dụ ngắn, bài tập nhỏ), nhưng **lý thuyết phải đủ để hiểu bản chất** — gọn không có nghĩa là hời hợt.
+
+- **🔥 Khởi động 2–3 phút** đầu mỗi tiết: một câu nhẹ nối bài cũ với bài mới (không phải kiểm tra) để ôn rải rác.
+- **💬 Chia nhỏ tin nhắn:** mỗi tin nhắn một ý, chờ mình phản hồi ("ok", "hỏi chỗ này") rồi mới đi tiếp.
+  Không gộp lý thuyết + thiết kế + code vào một bức tường chữ.
+- **🔁 Retro:** cứ sau 2–3 tiết, dành 5 phút hỏi chỗ nào vui / chán / còn mơ hồ rồi chỉnh format
+  (cập nhật cả file này và trang Notion "Format học cùng Claude").
+
+**Góc nhìn enterprise:** phân tích, thiết kế và ví dụ đều đặt trong bối cảnh dự án enterprise thật (ngân hàng, hệ thống
+nhiều team, chạy production lâu năm). Khi đưa ra cách làm, ghi rõ kiểu *"Trong project enterprise thường làm thế này
+vì … (bảo trì nhiều năm, nhiều team cùng sửa, audit, sự cố production…)"*, và nếu có thì nói luôn chỗ nào
+lý thuyết sách vở khác với thực tế đi làm.
+
+1. **📖 Câu chuyện:** Claude đưa một tình huống business thật (yêu cầu mới, sự cố production, phàn nàn của khách…)
+   để thấy bài này giải quyết vấn đề gì ngoài đời. Chưa gọi tên khái niệm vội.
+   Khi được, cho mình **tự tay tái hiện sự cố**: chạy đoạn code "ngây thơ" (vd qua `Main`) và tận mắt thấy nó vỡ.
+2. **🔍 Phân tích yêu cầu — Claude dẫn:** Claude tự mổ xẻ yêu cầu (ai dùng, luồng chính, edge case, chỗ dễ hiểu nhầm),
+   giải thích luôn thuật ngữ business/kỹ thuật mới. Mình đọc và hỏi lại chỗ chưa rõ. Đây là "đọc hiểu đề",
+   **không phải bước hỏi bài mình**.
+3. **🧠 Lý thuyết → Thiết kế → Code example — Claude dẫn:**
+   - Lý thuyết trước, gắn vào câu chuyện ở bước 1 (không học chay). **Đủ dùng nhưng phải tới bản chất:** nó giải quyết
+     vấn đề gì, vì sao nó đúng, vi phạm thì hậu quả cụ thể ra sao. Không chỉ nêu định nghĩa rồi qua.
+   - Kèm **"ngoài enterprise áp dụng thế nào"**: dùng ở đâu, dấu hiệu nhận biết khi đọc code/review, khi nào thì không nên cứng nhắc.
+   - Claude **đưa ra hướng thiết kế và giải thích tại sao chọn hướng đó**; khi hữu ích thì cho xem cách "ngây thơ"
+     gãy ở đâu để thấy vì sao phải làm khác.
+   - Có code example minh họa ngay tại bước này.
+   - **Không bắt mình tự đề xuất thiết kế** cho thứ chưa học. Mình đọc, hỏi lại tới khi hiểu rồi mới sang bước 4.
+4. **⌨️ Implement — mình code, Claude gợi ý:**
+   - Branch `feature/ACC-xx-<mo-ta-ngan>` từ `master` (Claude tạo nếu mình nhờ).
+   - Claude chia việc thành **các bước nhỏ có thứ tự**, mỗi bước có skeleton (class, chữ ký method, chỗ cần điền),
+     phần khó có code mẫu; mình "điền vào" dựa trên bước 3. Không quăng nguyên cục lời giải.
+   - **Mức gợi ý theo project, KHÔNG giảm dần trong cùng project:**
+     mini-banking (toàn bộ Phase 1) **~70–80%, cao từ bài đầu tới bài cuối** → mini project #2 ~40–50% → #3 ~20%.
+   - Bí 5–10 phút thì hỏi luôn; tránh để bí lâu gây nản.
+5. **🔎 Review** khi mình báo "xong":
    - Đọc lại toàn bộ file của bài, **compile thử** trước khi nhận xét.
    - Chia nhận xét: ❌ lỗi compile / ⚠️ sai yêu cầu ticket / 💡 nhỏ nên biết / ✅ đã ổn.
    - Hay gặp: copy-paste sai message/icon, validate thiếu, method còn "biết" chi tiết lẽ ra phải ẩn,
      code trùng lặp giữa các subclass, `System.out` thừa trong logic nghiệp vụ.
+   - Mỗi nhận xét kèm **"ngoài đời chuyện này gây ra gì"**, không chỉ nói sai/đúng.
    - **Không tự sửa code của mình** — chỉ ra để mình sửa. Ngoại lệ: việc vặt mình nhờ thẳng (vd thêm emoji).
-4. **Main.java:** scenario in rõ `before / after / expected` và ✅/❌, có case thành công + case bị từ chối.
-5. **Test** (Claude tự viết, mình không viết test lúc học):
-   - JUnit 5 + AssertJ, mỗi class một `XxxTest`, đầu file ghi:
-     `// Test do Claude tự sinh theo quy ước; sẽ ôn lại sau khi xong các session`
-   - Dùng fake implementation (vd `RecordingNotifier`) thay vì mock framework — chưa học Mockito.
-   - Báo kết quả 1 dòng: số pass/fail + bug nào test phát hiện. Không giảng giải test.
-6. **Câu hỏi bonus** sau mỗi ticket: một tình huống backend thực tế (edge case, production, idempotency…).
-   Nếu vượt roadmap hiện tại thì ghi vào mục Backlog bên dưới, để sau.
+   - Thỉnh thoảng có bài **"review code AI"**: Claude đưa đoạn code trông ổn nhưng giấu lỗi thiết kế/nghiệp vụ, mình tìm.
+6. **🎮 Chốt bài nhẹ nhàng** — không chấm điểm, không đúng/sai, mệt thì bỏ qua. Mỗi tiết chọn **một** kiểu, xoay vòng:
+   - 🐣 *Thực tập sinh tò mò:* Claude đóng vai intern hỏi câu ngây ngô, mình đóng vai đàn anh giải thích;
+     mình bí thì "intern" tự gợi ý lại.
+   - 🕵️ *Săn bug:* đoạn code ngắn có 2–3 lỗi liên quan bài vừa học, tìm được bao nhiêu tính bấy nhiêu.
+   - 🔀 *PO đổi ý:* "sếp muốn thêm X" — mình chỉ cần nói sẽ sửa file nào, không cần code.
+   - 📝 *Ghi chú bỏ túi:* Claude viết tóm tắt bài, mình đọc rồi sửa/bổ sung theo cách hiểu của mình.
+   - Có thể kèm **câu hỏi bonus** về tình huống production; vượt roadmap thì ghi vào Backlog bên dưới.
+
+### Main.java & Test (đi kèm bước 4–5)
+
+- **Main.java:** scenario in rõ `before / after / expected` và ✅/❌, có case thành công + case bị từ chối.
+- **Test** (Claude tự viết, mình không viết test lúc học):
+  - JUnit 5 + AssertJ, mỗi class một `XxxTest`, đầu file ghi:
+    `// Test do Claude tự sinh theo quy ước; sẽ ôn lại sau khi xong các session`
+  - Dùng fake implementation (vd `RecordingNotifier`) thay vì mock framework — chưa học Mockito.
+  - Báo kết quả 1 dòng: số pass/fail + bug nào test phát hiện. Không giảng giải test.
 
 ## Git (chỉ làm khi mình nhờ)
 
@@ -65,6 +112,18 @@ Thứ tự Phase 1: 1 OOP · 2 Encapsulation · 3 Inheritance/Composition · 4 P
 # chạy Main của 1 bài mà không cần build Maven:
 javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && java -cp /tmp/out com.minibank.lesson4.Main
 ```
+
+## 📍 Đang học dở (cập nhật mỗi khi "tạm ngưng")
+
+- **Bài 6 · Tiết 1/3 (L — Liskov), ticket ACC-06.** Đã xong bước 1 (câu chuyện) + bước 2 (phân tích).
+- Câu chuyện: sản phẩm **Tiết kiệm có kỳ hạn** — dev mới viết `TermDepositAccount extends Account` và override
+  `withdrawWithFee` để throw `UnsupportedOperationException` ("Cannot withdraw before maturity"), quên chặn `deposit`.
+  Hậu quả: app "Chuyển tiền" liệt kê mọi tài khoản → `TransferService` văng lỗi; job nửa đêm trích tiền trả nợ thẻ
+  duyệt mọi tài khoản → gặp sổ tiết kiệm thì dừng cả job. Câu hỏi của Tech Lead: "compile được, test xanh,
+  không ai sửa `TransferService` — sao hệ thống vẫn vỡ?" (ý: subclass phá "lời hứa" của class cha).
+- **Bước tiếp theo:** hỏi mình có muốn *tự tay tái hiện sự cố* không (Claude đưa `TermDepositAccount` ngây thơ +
+  `Main` nhỏ trong package `lesson6`, mình chạy thấy vỡ) → rồi sang bước 3 (gọi tên LSP, lý thuyết, thiết kế đúng).
+- Nhớ áp dụng format mới: chia nhỏ tin nhắn, khởi động 2–3 phút, retro sau 2–3 tiết.
 
 ## Backlog (để dành, chưa làm)
 
