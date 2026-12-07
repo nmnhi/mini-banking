@@ -43,7 +43,7 @@ public abstract class Account {
       throw new IllegalArgumentException("Amount must be positive");
     }
     if (amount > balance) {
-      throw new IllegalArgumentException("Insufficient balance");
+      throw new IllegalStateException("Insufficient balance");
     }
 
     balance = balance - amount;
