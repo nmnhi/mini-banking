@@ -21,6 +21,11 @@
 
 Mục tiêu: session Claude nào, ở máy nào cũng tiếp tục **đúng format và đúng chỗ đang dở**.
 
+- **Chỗ học chính (chốt 07/12/2026): Claude Code trên web** (claude.ai → nút `</>`, repo `nmnhi/mini-banking`).
+  Session lưu trong account nên đổi máy vẫn mở lại được đủ lịch sử, mà vẫn compile/chạy/test/git được.
+  Gợi ý mỗi bài (hoặc mỗi tiết) một session. CLI local vẫn dùng được khi tiện — cùng nguồn sự thật bên dưới.
+- Session web chạy trên cloud: **xong việc phải commit + push** (hỏi mình trước), không thì máy khác/session khác không thấy.
+
 - **Nguồn sự thật:** file này (đi theo git) + Notion. Memory của Claude Code (`~/.claude/...`) chỉ nằm trên từng máy,
   **không đồng bộ**, nên mọi điều đã chốt phải ghi vào đây hoặc Notion, không chỉ để trong memory.
   - Format học: trang Notion "Format học cùng Claude" — https://app.notion.com/p/428a572ea95081cbafb9e0779f9c7c19
