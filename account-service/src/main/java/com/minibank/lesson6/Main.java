@@ -1,7 +1,74 @@
 package com.minibank.lesson6;
 
+import java.time.LocalDate;
+
 public class Main {
   public static void main(String[] args) {
-    
+    Customer nhi = new Customer("nhi@minibank.vn", "Nhi Nguyen", "0901234567");
+    LocalDate maturity = LocalDate.of(2027, 6, 7);
+    CheckingAccount checking = new CheckingAccount("CHK-01", nhi, 0);
+    SavingsAccount savings = new SavingsAccount("SAV-01", nhi, 50);
+    TermDepositAccount term = new TermDepositAccount("TD-01", nhi, 100_000_000, maturity, 60);
+    TransferService service = new TransferService();
+    checking.deposit(10_000_000);
+
+    System.out.println("=== 1. Chuyển Checking → Savings ===");
+    System.out.println("before: checking=" + checking.getBalance() + ", savings=" + savings.getBalance());
+    service.transfer(checking, savings, 2_000_000, 3_300);
+    System.out.println("after : checking=" + checking.getBalance() + ", savings=" + savings.getBalance());
+    System.out.println("expected: checking=7996700, savings=2000000 "
+            + (checking.getBalance() == 7_996_700 ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 2. Chuyển số tiền lớn hơn số dư → bị từ chối ===");
+    long checkingBefore = checking.getBalance();
+    long savingsBefore = savings.getBalance();
+    System.out.println("before: checking=" + checkingBefore + ", savings=" + savingsBefore);
+    try {
+      service.transfer(checking, savings, 20_000_000, 3_300);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+    }
+    System.out.println("after : checking=" + checking.getBalance() + ", savings=" + savings.getBalance());
+    System.out.println("expected: số dư không đổi "
+            + (checking.getBalance() == checkingBefore && savings.getBalance() == savingsBefore ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 3. Tất toán sổ trước ngày đáo hạn → bị từ chối ===");
+    System.out.println("before: term=" + term.getBalance() + ", settled=" + term.isSettled());
+    try {
+      term.settle(maturity.minusDays(1));
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+    }
+    System.out.println("after : term=" + term.getBalance() + ", settled=" + term.isSettled());
+    System.out.println("expected: term=100000000, settled=false "
+            + (term.getBalance() == 100_000_000 && !term.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 4. Tất toán đúng ngày đáo hạn → nhận đủ tiền ===");
+    System.out.println("before: term=" + term.getBalance() + ", settled=" + term.isSettled());
+    long payout = term.settle(maturity);
+    System.out.println("after : payout=" + payout + ", term=" + term.getBalance() + ", settled=" + term.isSettled());
+    System.out.println("expected: payout=100000000, term=0, settled=true "
+            + (payout == 100_000_000 && term.getBalance() == 0 && term.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 5. Tất toán lần hai → bị từ chối ===");
+    try {
+      term.settle(maturity);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+      System.out.println("expected: \"Already settled\" "
+              + ("Already settled".equals(e.getMessage()) ? "✅" : "❌"));
+    }
+
+    // === 6. Tái hiện sự cố: thử chuyển tiền từ sổ tiết kiệm có kỳ hạn ===
+    // Bỏ comment dòng dưới sẽ KHÔNG compile được: TermDepositAccount không phải TransactionalAccount,
+    // nên lỗi bị chặn ngay lúc compile thay vì văng UnsupportedOperationException trên production.
+    // service.transfer(term, savings, 1_000_000, 0);
   }
 }
