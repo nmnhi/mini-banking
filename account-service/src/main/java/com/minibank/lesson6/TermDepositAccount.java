@@ -19,7 +19,7 @@ public class TermDepositAccount extends Account {
 
     this.maturityDate = maturityDate;
     this.interestRateBps = interestRateBps;
-    increaseBalance(principal); // ← mở sổ = gửi khoản gốc (principal <= 0 sẽ tự bị chặn)
+    increaseBalance(principal);
     this.settled = false;
   }
 
@@ -32,6 +32,9 @@ public class TermDepositAccount extends Account {
   }
 
   public boolean isMatured(LocalDate today) {
+    if (today == null) {
+      throw new IllegalArgumentException("Today cannot be null");
+    }
     return !today.isBefore(maturityDate);
   }
 
