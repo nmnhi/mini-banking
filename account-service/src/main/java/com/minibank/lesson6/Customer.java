@@ -5,7 +5,7 @@ public class Customer {
   private final String phone;
   private String name;
 
-  public Customer(String email, String phone, String name) {
+  public Customer(String email, String name, String phone) {
     requireValidEmail(email);
     requireValidName(name);
     requireValidPhone(phone);
