@@ -76,6 +76,8 @@ lý thuyết sách vở khác với thực tế đi làm.
    - Claude **đưa ra hướng thiết kế và giải thích tại sao chọn hướng đó**; khi hữu ích thì cho xem cách "ngây thơ"
      gãy ở đâu để thấy vì sao phải làm khác.
    - Có code example minh họa ngay tại bước này.
+   - **Lý thuyết có liệt kê nhiều ý** (vd 4 điều của contract LSP) → **mỗi ý kèm một code example ngắn**
+     (❌ cách vi phạm + ✅ cách đúng, dựa trên code mini-banking của mình) và "ngoài đời gây ra gì". Dài thì chia 2–3 tin.
    - **Không bắt mình tự đề xuất thiết kế** cho thứ chưa học. Mình đọc, hỏi lại tới khi hiểu rồi mới sang bước 4.
 4. **⌨️ Implement — mình code, Claude gợi ý:**
    - Branch `feature/ACC-xx-<mo-ta-ngan>` từ `master` (Claude tạo nếu mình nhờ).
@@ -133,15 +135,20 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
 
 ## 📍 Đang học dở (cập nhật mỗi khi "tạm ngưng")
 
-- **Bài 6 · Tiết 1/3 (L — Liskov), ticket ACC-06.** Đã xong bước 1 (câu chuyện) + bước 2 (phân tích).
-- Câu chuyện: sản phẩm **Tiết kiệm có kỳ hạn** — dev mới viết `TermDepositAccount extends Account` và override
-  `withdrawWithFee` để throw `UnsupportedOperationException` ("Cannot withdraw before maturity"), quên chặn `deposit`.
-  Hậu quả: app "Chuyển tiền" liệt kê mọi tài khoản → `TransferService` văng lỗi; job nửa đêm trích tiền trả nợ thẻ
-  duyệt mọi tài khoản → gặp sổ tiết kiệm thì dừng cả job. Câu hỏi của Tech Lead: "compile được, test xanh,
-  không ai sửa `TransferService` — sao hệ thống vẫn vỡ?" (ý: subclass phá "lời hứa" của class cha).
-- **Bước tiếp theo:** hỏi mình có muốn *tự tay tái hiện sự cố* không (Claude đưa `TermDepositAccount` ngây thơ +
-  `Main` nhỏ trong package `lesson6`, mình chạy thấy vỡ) → rồi sang bước 3 (gọi tên LSP, lý thuyết, thiết kế đúng).
-- Nhớ áp dụng format mới: chia nhỏ tin nhắn, khởi động 2–3 phút, retro sau 2–3 tiết.
+- **Cập nhật 07/12/2026.** ✅ **Xong Bài 6 · Tiết 1/3 (L — Liskov), ticket ACC-06**, đủ 6 bước.
+- Code trên branch `feature/ACC-06-liskov-term-deposit` (package `lesson6`, **chưa merge** — merge vào master khi xong cả 3 tiết
+  hoặc khi mình nhờ): `Account` (chỉ id/customer/balance + `protected final increaseBalance/decreaseBalance`) →
+  `TransactionalAccount` (deposit/withdraw/withdrawWithFee) → `CheckingAccount`, `SavingsAccount`;
+  `TermDepositAccount extends Account` (`isMatured(today)`, `settle(today)`, không có withdraw/deposit);
+  `TransferService` chỉ nhận `TransactionalAccount`; `Main` 5 scenario + dòng comment chứng minh compiler chặn. 26 test pass.
+- Đã học: LSP + 4 điều của contract (precondition, postcondition, invariant, exception), tách "lời hứa" thay vì
+  override ném lỗi, truyền `today` vào thay vì `LocalDate.now()`. Chốt bài kiểu 🐣 Thực tập sinh tò mò (lần sau đổi kiểu khác).
+- **Bước tiếp theo: Tiết 2/3 (I — Interface Segregation)**, bắt đầu từ bước 1 (câu chuyện), nối tiếp domain `lesson6`.
+- **Tiết 3/3 (D — Dependency Inversion) đã chốt nội dung:** rút trước hạn sổ tiết kiệm có kỳ hạn, kể cả **rút một phần**
+  (phần rút ra hưởng lãi không kỳ hạn, phần còn lại giữ lãi suất + ngày đáo hạn cũ — theo Thông tư 04/2022),
+  tách `InterestPolicy` rồi "cắm" vào `TermDepositAccount`.
+- **Retro lần đầu** sau Tiết 2 hoặc 3. Nhớ: chia nhỏ tin nhắn, khởi động 2–3 phút, lý thuyết nhiều ý thì mỗi ý một code example.
+- Học trên web: Claude chỉ được push lên branch riêng của session → mình code local + push, Claude fetch về review.
 
 ## Backlog (để dành, chưa làm)
 
@@ -154,3 +161,5 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
   rồi gửi lại → `transfer()` chạy 2 lần, trừ tiền 2 lần. Hướng đúng: client sinh **idempotency key** cho mỗi lần
   bấm "Chuyển"; server lưu key → kết quả; trùng key đã xong → trả lại kết quả cũ; trùng key đang chạy → 409.
   (Lock theo tài khoản không đủ: retry tới sau khi lần 1 xong vẫn lọt, và chặn nhầm 2 giao dịch hợp lệ.)
+- **Tái tục sổ tiết kiệm khi đáo hạn** (từ ACC-06): khách không tất toán thì sổ tự gia hạn thêm một kỳ theo lãi suất
+  tại thời điểm tái tục. Hiện `TermDepositAccount` sau đáo hạn vẫn cộng lãi có kỳ hạn mỗi tháng (chấp nhận tạm).
