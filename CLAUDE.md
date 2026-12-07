@@ -31,8 +31,8 @@ Mục tiêu: session Claude nào, ở máy nào cũng tiếp tục **đúng form
   - Format học: trang Notion "Format học cùng Claude" — https://app.notion.com/p/428a572ea95081cbafb9e0779f9c7c19
   - Tiến độ + backlog: callout 📍 "Đang học dở" và mục 🗂️ Backlog trên trang Roadmap (link ở phần Bối cảnh).
 - **Đầu session:** nhắc mình `git pull` nếu repo có thể đang cũ (vd mục 📍 bên dưới khác với Notion → tin bản mới hơn).
-- **Khi mình nói "tạm ngưng"** (hoặc chốt điều gì mới về cách học): Claude cập nhật **cả 3 chỗ** — mục 📍 trong file này,
-  callout 📍 trên Roadmap Notion (đổi ngày cập nhật), và trang Format nếu là thay đổi format — rồi hỏi mình để
+- **Khi mình nói "tạm ngưng"** (hoặc chốt điều gì mới về cách học): Claude cập nhật **cả 4 chỗ** — mục 📍 trong file này,
+  callout 📍 trên Roadmap Notion (đổi ngày cập nhật), **trang Notion của bài đang học** (bước 7), và trang Format nếu là thay đổi format — rồi hỏi mình để
   commit `docs: ...` + push lên master, để máy kia chỉ cần `git pull`.
 
 ## Cấu trúc bài học
@@ -101,6 +101,13 @@ lý thuyết sách vở khác với thực tế đi làm.
    - 🔀 *PO đổi ý:* "sếp muốn thêm X" — mình chỉ cần nói sẽ sửa file nào, không cần code.
    - 📝 *Ghi chú bỏ túi:* Claude viết tóm tắt bài, mình đọc rồi sửa/bổ sung theo cách hiểu của mình.
    - Có thể kèm **câu hỏi bonus** về tình huống production; vượt roadmap thì ghi vào Backlog bên dưới.
+7. **🗒️ Lưu bài lên Notion** (bắt buộc, sau mỗi tiết — làm cùng lúc với "tạm ngưng" hoặc khi xong tiết):
+   - Mỗi bài một trang con trên Roadmap (`Bài N – <chủ đề> (dd/mm)`), theo mẫu trang Bài 5/Bài 6:
+     🎯 Mục tiêu · 📖 Câu chuyện · 📚 Cần nhớ · 🏢 **Enterprise highlight** · ✅ Bài tập đã làm · 📝 Nhận xét review ·
+     ⏭️ Tiết tiếp theo · 🎤 Câu hỏi phỏng vấn (kèm bản English). Bài nhiều tiết thì bổ sung dần vào cùng trang.
+   - Mục 🏢 **Enterprise highlight** đặt trong callout nổi bật: những điều quan trọng khi đi làm thực tế
+     (dấu hiệu khi review, sự cố production hay gặp, chỗ sách vở khác thực tế). Trong phần Cần nhớ, ý enterprise
+     quan trọng thì **tô màu / in đậm** để nhìn là thấy.
 
 ### Main.java & Test (đi kèm bước 4–5)
 
