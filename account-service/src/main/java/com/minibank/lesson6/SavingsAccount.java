@@ -1,6 +1,6 @@
 package com.minibank.lesson6;
 
-public class SavingsAccount extends Account {
+public class SavingsAccount extends TransactionalAccount {
   private final long interestRateBps;
 
   public SavingsAccount(String id, Customer customer, long interestRateBps) {
@@ -16,7 +16,7 @@ public class SavingsAccount extends Account {
     long interest = getBalance() * interestRateBps / 10_000;
 
     if (interest > 0) {
-      increaseBalance(interest);
+      deposit(interest);
     }
   }
 
