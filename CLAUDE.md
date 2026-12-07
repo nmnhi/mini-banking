@@ -17,6 +17,19 @@
 - Giao tiếp bằng **tiếng Việt**. Code, tên class, commit message bằng **tiếng Anh**.
 - Stack: Java 17, Maven multi-module, JUnit 5 + AssertJ. Module hiện có: `account-service`.
 
+## 🔄 Học trên 2 máy (máy công ty + máy cá nhân)
+
+Mục tiêu: session Claude nào, ở máy nào cũng tiếp tục **đúng format và đúng chỗ đang dở**.
+
+- **Nguồn sự thật:** file này (đi theo git) + Notion. Memory của Claude Code (`~/.claude/...`) chỉ nằm trên từng máy,
+  **không đồng bộ**, nên mọi điều đã chốt phải ghi vào đây hoặc Notion, không chỉ để trong memory.
+  - Format học: trang Notion "Format học cùng Claude" — https://app.notion.com/p/428a572ea95081cbafb9e0779f9c7c19
+  - Tiến độ + backlog: callout 📍 "Đang học dở" và mục 🗂️ Backlog trên trang Roadmap (link ở phần Bối cảnh).
+- **Đầu session:** nhắc mình `git pull` nếu repo có thể đang cũ (vd mục 📍 bên dưới khác với Notion → tin bản mới hơn).
+- **Khi mình nói "tạm ngưng"** (hoặc chốt điều gì mới về cách học): Claude cập nhật **cả 3 chỗ** — mục 📍 trong file này,
+  callout 📍 trên Roadmap Notion (đổi ngày cập nhật), và trang Format nếu là thay đổi format — rồi hỏi mình để
+  commit `docs: ...` + push lên master, để máy kia chỉ cần `git pull`.
+
 ## Cấu trúc bài học
 
 | Bài | Package | Ticket |
