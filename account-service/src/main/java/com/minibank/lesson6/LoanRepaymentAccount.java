@@ -4,11 +4,11 @@ public class LoanRepaymentAccount extends Account implements Depositable {
   private final long monthlyInstallment; // số tiền trả góp mỗi tháng
   private int paidInstallments; // số kỳ đã trả
 
-  protected LoanRepaymentAccount(String id, Customer customer, long monthlyInstallment) {
+  public LoanRepaymentAccount(String id, Customer customer, long monthlyInstallment) {
     super(id, customer);
 
     if (monthlyInstallment <= 0) {
-      throw new IllegalArgumentException("Monthly Installment cannot be negative");
+      throw new IllegalArgumentException("Monthly Installment must be positive");
     }
     this.monthlyInstallment = monthlyInstallment;
   }
@@ -20,7 +20,7 @@ public class LoanRepaymentAccount extends Account implements Depositable {
 
   @Override
   public void endOfMonth() {
-    if (getBalance() >= 0) {
+    if (getBalance() >= monthlyInstallment) {
       decreaseBalance(monthlyInstallment);
       paidInstallments++;
     }
