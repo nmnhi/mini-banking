@@ -1,6 +1,6 @@
 package com.minibank.lesson6;
 
-public abstract class TransactionalAccount extends Account {
+public abstract class TransactionalAccount extends Account implements Depositable, Withdrawable {
   private static final long MAX_WITHDRAWAL = 50_000_000;
 
   protected TransactionalAccount(String id, Customer customer) {
