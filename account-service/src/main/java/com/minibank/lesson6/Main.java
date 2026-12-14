@@ -70,5 +70,20 @@ public class Main {
     // Bỏ comment dòng dưới sẽ KHÔNG compile được: TermDepositAccount cannot be converted to Withdrawable,
     // nên lỗi bị chặn ngay lúc compile thay vì văng UnsupportedOperationException trên production.
     // service.transfer(term, savings, 1_000_000, 0);
+
+    Customer mom = new Customer("mom@minibank.vn", "Me Nhi", "0907654321");
+    CheckingAccount momChecking = new CheckingAccount("CHK-MOM", mom, 0);
+    momChecking.deposit(20_000_000);
+    LoanRepaymentAccount loan = new LoanRepaymentAccount("LOAN-01", nhi, 8_000_000);
+
+    System.out.println();
+    System.out.println("=== 7. Mẹ chuyển tiền trả nợ hộ (Checking → LoanRepayment) ===");
+    System.out.println("before: mom=" + momChecking.getBalance() + ", loan=" + loan.getBalance());
+    service.transfer(momChecking, loan, 10_000_000, 3_300);
+    System.out.println("after : mom=" + momChecking.getBalance() + ", loan=" + loan.getBalance());
+    System.out.println("expected: mom=9996700, loan=10000000 "
+            + (momChecking.getBalance() == 9_996_700 && loan.getBalance() == 10_000_000 ? "✅" : "❌"));
+
+    // service.transfer(loan, momChecking, 1_000_000, 0);  // ❌ LoanRepaymentAccount cannot be converted to Withdrawable
   }
 }
