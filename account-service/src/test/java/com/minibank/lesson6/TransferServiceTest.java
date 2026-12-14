@@ -50,4 +50,58 @@ class TransferServiceTest {
     assertThatThrownBy(() -> service.transfer(a, a, 1_000, 0)).isInstanceOf(IllegalArgumentException.class);
     assertThat(a.getBalance()).isEqualTo(1_000_000);
   }
+
+  @Test
+  void transfer_intoLoanRepayment_thirdPartyPays_senderPaysFee() {
+    Customer mom = new Customer("mom@minibank.vn", "Mom", "0907654321");
+    CheckingAccount momChecking = new CheckingAccount("CHK-MOM", mom, 0);
+    momChecking.deposit(20_000_000);
+    LoanRepaymentAccount loan = new LoanRepaymentAccount("LOAN-1", customer, 8_000_000);
+
+    service.transfer(momChecking, loan, 10_000_000, 3_300);
+
+    assertThat(momChecking.getBalance()).isEqualTo(9_996_700);
+    assertThat(loan.getBalance()).isEqualTo(10_000_000);
+  }
+
+  @Test
+  void transfer_intoLoanRepayment_insufficient_bothUnchanged() {
+    CheckingAccount from = checking("CHK-1", 1_000_000);
+    LoanRepaymentAccount loan = new LoanRepaymentAccount("LOAN-1", customer, 8_000_000);
+
+    assertThatThrownBy(() -> service.transfer(from, loan, 2_000_000, 0))
+        .isInstanceOf(IllegalStateException.class);
+    assertThat(from.getBalance()).isEqualTo(1_000_000);
+    assertThat(loan.getBalance()).isZero();
+  }
+
+  @Test
+  void transfer_acceptsAnyDepositableAsDestination() {
+    CheckingAccount from = checking("CHK-1", 1_000_000);
+    RecordingDepositable to = new RecordingDepositable("ANY-1");
+
+    service.transfer(from, to, 400_000, 0);
+
+    assertThat(to.received).isEqualTo(400_000);
+    assertThat(from.getBalance()).isEqualTo(600_000);
+  }
+
+  private static class RecordingDepositable implements Depositable {
+    private final String id;
+    long received;
+
+    RecordingDepositable(String id) {
+      this.id = id;
+    }
+
+    @Override
+    public String getId() {
+      return id;
+    }
+
+    @Override
+    public void deposit(long amount) {
+      received += amount;
+    }
+  }
 }
