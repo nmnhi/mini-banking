@@ -67,7 +67,7 @@ public class Main {
     }
 
     // === 6. Tái hiện sự cố: thử chuyển tiền từ sổ tiết kiệm có kỳ hạn ===
-    // Bỏ comment dòng dưới sẽ KHÔNG compile được: TermDepositAccount không phải TransactionalAccount,
+    // Bỏ comment dòng dưới sẽ KHÔNG compile được: TermDepositAccount cannot be converted to Withdrawable,
     // nên lỗi bị chặn ngay lúc compile thay vì văng UnsupportedOperationException trên production.
     // service.transfer(term, savings, 1_000_000, 0);
   }

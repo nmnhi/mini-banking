@@ -1,7 +1,7 @@
 package com.minibank.lesson6;
 
 public class TransferService {
-  public void transfer(TransactionalAccount from, TransactionalAccount to, long amount, long fee) {
+  public void transfer(Withdrawable from, Depositable to, long amount, long fee) {
     if (from == null) {
       throw new IllegalArgumentException("Sender cannot be null");
     }
