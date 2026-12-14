@@ -84,6 +84,25 @@ public class Main {
     System.out.println("expected: mom=9996700, loan=10000000 "
             + (momChecking.getBalance() == 9_996_700 && loan.getBalance() == 10_000_000 ? "✅" : "❌"));
 
+    System.out.println();
+    System.out.println("=== 8. Cuối tháng lần 1: đủ tiền → trừ 1 kỳ trả góp ===");
+    System.out.println("before: loan=" + loan.getBalance() + ", paid=" + loan.getPaidInstallments());
+    loan.endOfMonth();
+    System.out.println("after : loan=" + loan.getBalance() + ", paid=" + loan.getPaidInstallments());
+    System.out.println("expected: loan=2000000, paid=1 "
+            + (loan.getBalance() == 2_000_000 && loan.getPaidInstallments() == 1 ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 9. Cuối tháng lần 2: không đủ tiền → không trừ, không lỗi ===");
+    System.out.println("before: loan=" + loan.getBalance() + ", paid=" + loan.getPaidInstallments());
+    try {
+      loan.endOfMonth();
+      System.out.println("after : loan=" + loan.getBalance() + ", paid=" + loan.getPaidInstallments());
+      System.out.println("expected: loan=2000000, paid=1 "
+              + (loan.getBalance() == 2_000_000 && loan.getPaidInstallments() == 1 ? "✅" : "❌"));
+    } catch (RuntimeException e) {
+      System.out.println("❌ Không được ném lỗi, nhưng lại nhận: " + e.getMessage());
+    }
     // service.transfer(loan, momChecking, 1_000_000, 0);  // ❌ LoanRepaymentAccount cannot be converted to Withdrawable
   }
 }
