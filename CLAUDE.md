@@ -142,20 +142,21 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
 
 ## 📍 Đang học dở (cập nhật mỗi khi "tạm ngưng")
 
-- **Cập nhật 07/12/2026.** ✅ **Xong Bài 6 · Tiết 1/3 (L — Liskov), ticket ACC-06**, đủ 6 bước.
-- Code trên branch `feature/ACC-06-liskov-term-deposit` (package `lesson6`, **chưa merge** — merge vào master khi xong cả 3 tiết
-  hoặc khi mình nhờ): `Account` (chỉ id/customer/balance + `protected final increaseBalance/decreaseBalance`) →
-  `TransactionalAccount` (deposit/withdraw/withdrawWithFee) → `CheckingAccount`, `SavingsAccount`;
-  `TermDepositAccount extends Account` (`isMatured(today)`, `settle(today)`, không có withdraw/deposit);
-  `TransferService` chỉ nhận `TransactionalAccount`; `Main` 5 scenario + dòng comment chứng minh compiler chặn. 26 test pass.
-- Đã học: LSP + 4 điều của contract (precondition, postcondition, invariant, exception), tách "lời hứa" thay vì
-  override ném lỗi, truyền `today` vào thay vì `LocalDate.now()`. Chốt bài kiểu 🐣 Thực tập sinh tò mò (lần sau đổi kiểu khác).
-- **Bước tiếp theo: Tiết 2/3 (I — Interface Segregation)**, bắt đầu từ bước 1 (câu chuyện), nối tiếp domain `lesson6`.
-- **Tiết 3/3 (D — Dependency Inversion) đã chốt nội dung:** rút trước hạn sổ tiết kiệm có kỳ hạn, kể cả **rút một phần**
-  (phần rút ra hưởng lãi không kỳ hạn, phần còn lại giữ lãi suất + ngày đáo hạn cũ — theo Thông tư 04/2022),
-  tách `InterestPolicy` rồi "cắm" vào `TermDepositAccount`.
-- **Retro lần đầu** sau Tiết 2 hoặc 3. Nhớ: chia nhỏ tin nhắn, khởi động 2–3 phút, lý thuyết nhiều ý thì mỗi ý một code example.
-- Học trên web: Claude chỉ được push lên branch riêng của session → mình code local + push, Claude fetch về review.
+- **Cập nhật 14/12/2026.** ✅ Xong **Bài 6 · Tiết 1/3 (L — Liskov)** (07/12) và **Tiết 2/3 (I — Interface Segregation)** (14/12), ticket ACC-06.
+- Code trên branch `feature/ACC-06-liskov-term-deposit` (package `lesson6`, **chưa merge** — merge vào master khi xong Tiết 3
+  hoặc khi mình nhờ): `Account` (id/customer/balance + `protected final increaseBalance/decreaseBalance`);
+  interface `Depositable` (`getId`, `deposit`) + `Withdrawable` (`getId`, `withdraw`, `withdrawWithFee`);
+  `TransactionalAccount implements Depositable, Withdrawable` → `CheckingAccount`, `SavingsAccount`;
+  `TermDepositAccount extends Account` (`isMatured/settle(today)`); `LoanRepaymentAccount extends Account implements Depositable`
+  (trả góp cuối tháng, thiếu tiền thì bỏ qua); `TransferService.transfer(Withdrawable from, Depositable to, ...)` — một method duy nhất.
+  `Main` 8/8 ✅, lesson6 38 test, toàn module 126 test pass.
+- Tiết 2 đã học: ISP, gói béo vs gói nhỏ, ISP–LSP là hai mặt của "gói to", interface = lời hứa / abstract class = code chung,
+  không tách quá tay, không tạo interface phòng xa (chưa có `Settleable`). Chốt bài kiểu 🕵️ Săn bug (lần sau đổi kiểu khác).
+- **Bước tiếp theo: Tiết 3/3 (D — Dependency Inversion)**, bắt đầu từ bước 1. Nội dung đã chốt: rút trước hạn sổ tiết kiệm
+  có kỳ hạn, kể cả **rút một phần** (phần rút ra hưởng lãi không kỳ hạn, phần còn lại giữ lãi suất + ngày đáo hạn cũ — theo
+  Thông tư 04/2022), tách `InterestPolicy` rồi "cắm" vào `TermDepositAccount`.
+- **Retro lần đầu tới hạn** (sau 2–3 tiết): làm 5 phút ở đầu hoặc cuối Tiết 3.
+- Học trên web: mình code local + push, Claude fetch về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
 
 ## Backlog (để dành, chưa làm)
 
