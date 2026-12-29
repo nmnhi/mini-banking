@@ -175,6 +175,108 @@ class TermDepositAccountTest {
   }
 
   @Test
+  void withdrawEarly_paysPrincipalPlusEarlyPolicyInterest() {
+    TermDepositAccount term = deposit(100_000_000);
+
+    long payout = term.withdrawEarly(openDate.plusDays(90));
+
+    assertThat(payout).isEqualTo(100_000_010);
+    assertThat(term.getBalance()).isZero();
+    assertThat(term.isSettled()).isTrue();
+  }
+
+  @Test
+  void withdrawEarly_asksEarlyPolicyWithActualDaysHeld() {
+    deposit(100_000_000).withdrawEarly(openDate.plusDays(90));
+
+    assertThat(earlyPolicy.calls).isEqualTo(1);
+    assertThat(earlyPolicy.lastPrincipal).isEqualTo(100_000_000);
+    assertThat(earlyPolicy.lastDaysHeld).isEqualTo(90);
+    assertThat(termPolicy.calls).isZero();
+  }
+
+  @Test
+  void withdrawEarly_onOpenDay_zeroDaysAllowed() {
+    TermDepositAccount term = deposit(100_000_000);
+
+    term.withdrawEarly(openDate);
+
+    assertThat(earlyPolicy.lastDaysHeld).isZero();
+    assertThat(term.isSettled()).isTrue();
+  }
+
+  @Test
+  void withdrawEarly_withRealSimpleInterest_01PercentFor90Days() {
+    TermDepositAccount term = new TermDepositAccount("TD-1", customer, 100_000_000, openDate, maturity,
+        new SimpleInterest(600), new SimpleInterest(10));
+
+    assertThat(term.withdrawEarly(openDate.plusDays(90))).isEqualTo(100_024_657);
+  }
+
+  @Test
+  void withdrawEarly_onOrAfterMaturity_rejectedAndUnchanged() {
+    TermDepositAccount term = deposit(100_000_000);
+
+    assertThatThrownBy(() -> term.withdrawEarly(maturity))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("Already matured, use settle");
+    assertThatThrownBy(() -> term.withdrawEarly(maturity.plusDays(1)))
+        .isInstanceOf(IllegalStateException.class);
+    assertThat(term.getBalance()).isEqualTo(100_000_000);
+    assertThat(term.isSettled()).isFalse();
+    assertThat(earlyPolicy.calls).isZero();
+  }
+
+  @Test
+  void withdrawEarly_beforeOpenDate_rejectedAndUnchanged() {
+    TermDepositAccount term = deposit(100_000_000);
+
+    assertThatThrownBy(() -> term.withdrawEarly(openDate.minusDays(1)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Cannot withdraw before open date");
+    assertThat(term.getBalance()).isEqualTo(100_000_000);
+    assertThat(term.isSettled()).isFalse();
+  }
+
+  @Test
+  void withdrawEarly_nullToday_throwsIllegalArgument() {
+    assertThatThrownBy(() -> deposit(1_000_000).withdrawEarly(null))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void withdrawEarly_twice_rejectedAsAlreadySettled() {
+    TermDepositAccount term = deposit(100_000_000);
+    term.withdrawEarly(openDate.plusDays(90));
+
+    assertThatThrownBy(() -> term.withdrawEarly(openDate.plusDays(91)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("Already settled");
+    assertThat(earlyPolicy.calls).isEqualTo(1);
+  }
+
+  @Test
+  void settle_afterWithdrawEarly_rejectedAsAlreadySettled() {
+    TermDepositAccount term = deposit(100_000_000);
+    term.withdrawEarly(openDate.plusDays(90));
+
+    assertThatThrownBy(() -> term.settle(maturity))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("Already settled");
+    assertThat(termPolicy.calls).isZero();
+  }
+
+  @Test
+  void withdrawEarly_afterSettle_rejectedAsAlreadySettled() {
+    TermDepositAccount term = deposit(100_000_000);
+    term.settle(maturity);
+
+    assertThatThrownBy(() -> term.withdrawEarly(maturity.minusDays(1)))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("Already settled");
+  }
+
+  @Test
   void endOfMonth_doesNotAddInterest() {
     TermDepositAccount term = deposit(100_000_000);
 
