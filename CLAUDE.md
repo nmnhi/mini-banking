@@ -21,10 +21,12 @@
 
 Mục tiêu: session Claude nào, ở máy nào cũng tiếp tục **đúng format và đúng chỗ đang dở**.
 
-- **Chỗ học chính (chốt 07/12/2026): Claude Code trên web** (claude.ai → nút `</>`, repo `nmnhi/mini-banking`).
-  Session lưu trong account nên đổi máy vẫn mở lại được đủ lịch sử, mà vẫn compile/chạy/test/git được.
-  Gợi ý mỗi bài (hoặc mỗi tiết) một session. CLI local vẫn dùng được khi tiện — cùng nguồn sự thật bên dưới.
-- Session web chạy trên cloud: **xong việc phải commit + push** (hỏi mình trước), không thì máy khác/session khác không thấy.
+- **Chỗ học chính (chốt 29/12/2026): project "Planning 2027" trên Claude** (claude.ai). Claude **dạy trong thread**
+  của project (lý thuyết, thiết kế, skeleton, review); mình **code trên IDE** ở máy local rồi **push**; Claude lấy code
+  mới về **review**. Project lưu trong account nên đổi máy vẫn mở lại được.
+- **Vẫn dùng được khi tiện:** Claude Code trên web (claude.ai → nút `</>`, repo `nmnhi/mini-banking`, chỗ học chính
+  07/12–28/12) hoặc CLI local — khi cần Claude compile/chạy/test/git trực tiếp trong repo. Cùng nguồn sự thật bên dưới.
+- Session Claude Code (web/CLI) có sửa repo thì **xong việc phải commit + push** (hỏi mình trước), không thì máy khác/session khác không thấy.
 
 - **Nguồn sự thật:** file này (đi theo git) + Notion. Memory của Claude Code (`~/.claude/...`) chỉ nằm trên từng máy,
   **không đồng bộ**, nên mọi điều đã chốt phải ghi vào đây hoặc Notion, không chỉ để trong memory.
@@ -58,31 +60,41 @@ Giữ mỗi tiết gọn (ví dụ ngắn, bài tập nhỏ), nhưng **lý thuy�
 - **🔁 Retro:** cứ sau 2–3 tiết, dành 5 phút hỏi chỗ nào vui / chán / còn mơ hồ rồi chỉnh format
   (cập nhật cả file này và trang Notion "Format học cùng Claude").
 
+**🎯 Giữ tập trung, không lan man** (thêm 24/12/2026):
+- Mình cứ hỏi thoải mái; câu nào giúp hiểu bài đang học thì giải thích kỹ, kể cả nhắc lại kiến thức cũ.
+- Câu hỏi ngoài bài vẫn trả lời ngắn trong vài câu; đáng học sâu thì ghi vào Backlog cho một tiết riêng.
+- "Không lan man" là quy tắc **cho Claude**: không tự mở thêm chủ đề mới, không giảng dài hơn mức cần để hiểu.
+- Mỗi tiết một khái niệm chính; chưa hiểu thì cứ ở lại, không chạy cho kịp giờ.
+
 **Góc nhìn enterprise:** phân tích, thiết kế và ví dụ đều đặt trong bối cảnh dự án enterprise thật (ngân hàng, hệ thống
 nhiều team, chạy production lâu năm). Khi đưa ra cách làm, ghi rõ kiểu *"Trong project enterprise thường làm thế này
 vì … (bảo trì nhiều năm, nhiều team cùng sửa, audit, sự cố production…)"*, và nếu có thì nói luôn chỗ nào
 lý thuyết sách vở khác với thực tế đi làm.
 
-1. **📖 Câu chuyện:** Claude đưa một tình huống business thật (yêu cầu mới, sự cố production, phàn nàn của khách…)
-   để thấy bài này giải quyết vấn đề gì ngoài đời. Chưa gọi tên khái niệm vội.
-   Khi được, cho mình **tự tay tái hiện sự cố**: chạy đoạn code "ngây thơ" (vd qua `Main`) và tận mắt thấy nó vỡ.
-2. **🔍 Phân tích yêu cầu — Claude dẫn:** Claude tự mổ xẻ yêu cầu (ai dùng, luồng chính, edge case, chỗ dễ hiểu nhầm),
-   giải thích luôn thuật ngữ business/kỹ thuật mới. Mình đọc và hỏi lại chỗ chưa rõ. Đây là "đọc hiểu đề",
-   **không phải bước hỏi bài mình**.
-3. **🧠 Lý thuyết → Thiết kế → Code example — Claude dẫn:**
-   - Lý thuyết trước, gắn vào câu chuyện ở bước 1 (không học chay). **Đủ dùng nhưng phải tới bản chất:** nó giải quyết
+*(Đổi thứ tự 24/12/2026 theo trang Format: lý thuyết + code example đi trước, tình huống thực tế đi sau để áp dụng ngay.)*
+
+1. **📖 Vấn đề (chỉ 2–3 câu):** Claude nêu ngắn gọn bài này giải quyết vấn đề gì ngoài đời, để biết học để làm gì.
+   Chưa phân tích sâu ở bước này.
+2. **🧠 Lý thuyết + Code example — Claude dẫn:**
+   - Lý thuyết gắn vào vấn đề ở bước 1 (không học chay). **Đủ dùng nhưng phải tới bản chất:** nó giải quyết
      vấn đề gì, vì sao nó đúng, vi phạm thì hậu quả cụ thể ra sao. Không chỉ nêu định nghĩa rồi qua.
    - Kèm **"ngoài enterprise áp dụng thế nào"**: dùng ở đâu, dấu hiệu nhận biết khi đọc code/review, khi nào thì không nên cứng nhắc.
-   - Claude **đưa ra hướng thiết kế và giải thích tại sao chọn hướng đó**; khi hữu ích thì cho xem cách "ngây thơ"
-     gãy ở đâu để thấy vì sao phải làm khác.
-   - Có code example minh họa ngay tại bước này.
+   - Có code example minh họa ngay tại bước này: cách sai, cách đúng, vì sao.
+   - Khi được, cho mình **tự tay tái hiện sự cố**: chạy đoạn code "ngây thơ" (vd qua `Main`) và tận mắt thấy nó vỡ.
    - **Lý thuyết có liệt kê nhiều ý** (vd 4 điều của contract LSP) → **mỗi ý kèm một code example ngắn**
      (❌ cách vi phạm + ✅ cách đúng, dựa trên code mini-banking của mình) và "ngoài đời gây ra gì". Dài thì chia 2–3 tin.
-   - **Không bắt mình tự đề xuất thiết kế** cho thứ chưa học. Mình đọc, hỏi lại tới khi hiểu rồi mới sang bước 4.
+   - Mình đọc, hỏi lại tới khi hiểu rồi mới sang bước 3.
+3. **🔍 Tình huống thực tế: phân tích + thiết kế — Claude dẫn:** áp dụng đúng điều vừa học vào **một tình huống business
+   đầy đủ** (yêu cầu mới, sự cố production, phàn nàn của khách…).
+   - Claude tự mổ xẻ yêu cầu (ai dùng, luồng chính, edge case, chỗ dễ hiểu nhầm), giải thích luôn thuật ngữ mới.
+     Đây là "đọc hiểu đề", **không phải bước hỏi bài mình**.
+   - Claude **đưa ra hướng thiết kế**, chỉ rõ lý thuyết bước 2 nằm ở đâu và **giải thích tại sao chọn hướng đó**;
+     khi hữu ích thì cho xem cách "ngây thơ" gãy ở đâu.
+   - **Không bắt mình tự đề xuất thiết kế** cho thứ chưa học.
 4. **⌨️ Implement — mình code, Claude gợi ý:**
    - Branch `feature/ACC-xx-<mo-ta-ngan>` từ `master` (Claude tạo nếu mình nhờ).
    - Claude chia việc thành **các bước nhỏ có thứ tự**, mỗi bước có skeleton (class, chữ ký method, chỗ cần điền),
-     phần khó có code mẫu; mình "điền vào" dựa trên bước 3. Không quăng nguyên cục lời giải.
+     phần khó có code mẫu; mình "điền vào" dựa trên bước 2 và 3. Không quăng nguyên cục lời giải.
    - **Mức gợi ý theo project, KHÔNG giảm dần trong cùng project:**
      mini-banking (toàn bộ Phase 1) **~70–80%, cao từ bài đầu tới bài cuối** → mini project #2 ~40–50% → #3 ~20%.
    - Bí 5–10 phút thì hỏi luôn; tránh để bí lâu gây nản.
@@ -101,9 +113,12 @@ lý thuyết sách vở khác với thực tế đi làm.
    - 🔀 *PO đổi ý:* "sếp muốn thêm X" — mình chỉ cần nói sẽ sửa file nào, không cần code.
    - 📝 *Ghi chú bỏ túi:* Claude viết tóm tắt bài, mình đọc rồi sửa/bổ sung theo cách hiểu của mình.
    - Có thể kèm **câu hỏi bonus** về tình huống production; vượt roadmap thì ghi vào Backlog bên dưới.
+- **📌 Tổng hợp cuối buổi: bắt buộc nhớ** (thêm 29/12/2026): làm xong hết trong bài thì Claude tổng hợp **3–5 điều
+  bắt buộc nhớ vì dùng nhiều trong thực tế**, mỗi điều kèm code example ngắn **đúng kiểu dự án thật** (vd Spring Boot),
+  kết bằng một câu gói gọn cả bài; lưu lên đầu trang Notion của bài, mục "📌 Bắt buộc nhớ".
 7. **🗒️ Lưu bài lên Notion** (bắt buộc, sau mỗi tiết — làm cùng lúc với "tạm ngưng" hoặc khi xong tiết):
    - Mỗi bài một trang con trên Roadmap (`Bài N – <chủ đề> (dd/mm)`), theo mẫu trang Bài 5/Bài 6:
-     🎯 Mục tiêu · 📖 Câu chuyện · 📚 Cần nhớ · 🏢 **Enterprise highlight** · ✅ Bài tập đã làm · 📝 Nhận xét review ·
+     🎯 Mục tiêu · 📌 Bắt buộc nhớ · 📖 Câu chuyện · 📚 Cần nhớ · 🏢 **Enterprise highlight** · ✅ Bài tập đã làm · 📝 Nhận xét review ·
      ⏭️ Tiết tiếp theo · 🎤 Câu hỏi phỏng vấn (kèm bản English). Bài nhiều tiết thì bổ sung dần vào cùng trang.
    - Mục 🏢 **Enterprise highlight** đặt trong callout nổi bật: những điều quan trọng khi đi làm thực tế
      (dấu hiệu khi review, sự cố production hay gặp, chỗ sách vở khác thực tế). Trong phần Cần nhớ, ý enterprise
@@ -159,7 +174,7 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
   bằng cách forward để không vỡ caller; review phải đối chiếu acceptance criteria (suýt sót yêu cầu rút một phần).
 - Chốt Tiết 3 đã làm (🔀 PO đổi ý: gửi từ 500 triệu cộng 0,5%). Trang Notion Bài 6 đã có đủ Tiết 3.
 - **Bước tiếp theo:** (1) **Retro lần đầu** (đã tới hạn, 5 phút); (2) sang **Bài 7 – Collections** (ACC-07).
-- Học trên web: mình code local + push, Claude fetch về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
+- Cách học từ 29/12: Claude dạy trong project "Planning 2027", mình code local + push, Claude lấy code về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
 
 ## Backlog (để dành, chưa làm)
 
