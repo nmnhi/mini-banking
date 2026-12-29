@@ -7,7 +7,7 @@ public class TermDepositAccount extends Account {
   private final LocalDate openDate;
   private final LocalDate maturityDate;
   private final InterestPolicy termPolicy; // giữ đủ kỳ hạn
-  private final InterestPolicy earlyPolicy; // rút trước hạn, used by withdrawEarly (ACC-06 step 3)
+  private final InterestPolicy earlyPolicy; // rút trước hạn
   private boolean settled;
 
   public TermDepositAccount(String id, Customer customer, long principal,
@@ -70,10 +70,10 @@ public class TermDepositAccount extends Account {
       throw new IllegalStateException("Not matured until " + maturityDate);
     }
 
-    return close(termPolicy, ChronoUnit.DAYS.between(openDate, maturityDate));
+    return payOut(getBalance(), termPolicy, ChronoUnit.DAYS.between(openDate, maturityDate));
   }
 
-  public long withdrawEarly(LocalDate today) {
+  public long withdrawEarly(long amount, LocalDate today) {
     if (settled) {
       throw new IllegalStateException("Already settled");
     }
@@ -86,17 +86,27 @@ public class TermDepositAccount extends Account {
       throw new IllegalArgumentException("Cannot withdraw before open date");
     }
 
-    return close(earlyPolicy, ChronoUnit.DAYS.between(openDate, today));
+    if (amount <= 0) {
+      throw new IllegalArgumentException("Amount must be positive");
+    }
+
+    return payOut(amount, earlyPolicy, ChronoUnit.DAYS.between(openDate, today));
   }
 
-  private long close(InterestPolicy policy, long daysHeld) {
-    long principal = getBalance();
-    long interest = policy.calculate(principal, daysHeld);
+  // Withdraw everything
+  public long withdrawEarly(LocalDate today) {
+    return withdrawEarly(getBalance(), today);
+  }
 
-    decreaseBalance(principal);
-    settled = true;
+  private long payOut(long amount, InterestPolicy policy, long daysHeld) {
+    long interest = policy.calculate(amount, daysHeld);
 
-    return principal + interest;
+    decreaseBalance(amount);
+    if (getBalance() == 0) {
+      settled = true;
+    }
+
+    return amount + interest;
   }
 
   @Override

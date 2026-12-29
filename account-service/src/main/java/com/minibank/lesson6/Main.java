@@ -192,5 +192,36 @@ public class Main {
       System.out.println("expected: \"Cannot withdraw before open date\" "
               + ("Cannot withdraw before open date".equals(e.getMessage()) ? "✅" : "❌"));
     }
+
+    TermDepositAccount partial = new TermDepositAccount("TD-04", nhi, 100_000_000,
+            openDate, maturity, new SimpleInterest(600), new SimpleInterest(10));
+
+    System.out.println();
+    System.out.println("=== 18. Rút trước hạn 30 triệu sau 90 ngày → 70 triệu còn lại vẫn giữ kỳ hạn ===");
+    System.out.println("before: partial=" + partial.getBalance() + ", settled=" + partial.isSettled());
+    long partialPayout = partial.withdrawEarly(30_000_000, after90Days);
+    System.out.println("after : payout=" + partialPayout + ", partial=" + partial.getBalance() + ", settled=" + partial.isSettled());
+    System.out.println("expected: payout=30007397, partial=70000000, settled=false "
+            + (partialPayout == 30_007_397 && partial.getBalance() == 70_000_000 && !partial.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 19. Rút quá số dư còn lại → bị từ chối, số dư không đổi ===");
+    try {
+      partial.withdrawEarly(80_000_000, after90Days.plusDays(1));
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+    }
+    System.out.println("after : partial=" + partial.getBalance() + ", settled=" + partial.isSettled());
+    System.out.println("expected: partial=70000000, settled=false "
+            + (partial.getBalance() == 70_000_000 && !partial.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 20. Đáo hạn: tất toán 70 triệu còn lại → nhận gốc + lãi 6%/năm trên 70 triệu ===");
+    System.out.println("before: partial=" + partial.getBalance() + ", settled=" + partial.isSettled());
+    long finalPayout = partial.settle(maturity);
+    System.out.println("after : payout=" + finalPayout + ", partial=" + partial.getBalance() + ", settled=" + partial.isSettled());
+    System.out.println("expected: payout=72094246, partial=0, settled=true "
+            + (finalPayout == 72_094_246 && partial.getBalance() == 0 && partial.isSettled() ? "✅" : "❌"));
   }
 }
