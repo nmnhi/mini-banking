@@ -43,7 +43,7 @@ Mục tiêu: session Claude nào, ở máy nào cũng tiếp tục **đúng form
 | Test của bài N | `account-service/src/test/java/com/minibank/lessonN` | |
 
 Thứ tự Phase 1: 1 OOP · 2 Encapsulation · 3 Inheritance/Composition · 4 Polymorphism/Abstraction ✅ (ACC-04) ·
-5 SOLID S,O ✅ (ACC-05) · 6 SOLID L,I,D (bài đầu tiên học theo quy trình mới) · 7 Collections · 8 Generics · 9 Stream/Lambda · 10 Exception · 11 equals/hashCode ·
+5 SOLID S,O ✅ (ACC-05) · 6 SOLID L,I,D ✅ (ACC-06, bài đầu tiên học theo quy trình mới) · 7 Collections · 8 Generics · 9 Stream/Lambda · 10 Exception · 11 equals/hashCode ·
 12 Immutability · 13 Java 17+ · 14–16 Concurrency · 17 JVM → mini project Cinema seat booking.
 
 ## Quy trình một bài học
@@ -142,20 +142,23 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
 
 ## 📍 Đang học dở (cập nhật mỗi khi "tạm ngưng")
 
-- **Cập nhật 14/12/2026.** ✅ Xong **Bài 6 · Tiết 1/3 (L — Liskov)** (07/12) và **Tiết 2/3 (I — Interface Segregation)** (14/12), ticket ACC-06.
-- Code trên branch `feature/ACC-06-liskov-term-deposit` (package `lesson6`, **chưa merge** — merge vào master khi xong Tiết 3
-  hoặc khi mình nhờ): `Account` (id/customer/balance + `protected final increaseBalance/decreaseBalance`);
-  interface `Depositable` (`getId`, `deposit`) + `Withdrawable` (`getId`, `withdraw`, `withdrawWithFee`);
-  `TransactionalAccount implements Depositable, Withdrawable` → `CheckingAccount`, `SavingsAccount`;
-  `TermDepositAccount extends Account` (`isMatured/settle(today)`); `LoanRepaymentAccount extends Account implements Depositable`
-  (trả góp cuối tháng, thiếu tiền thì bỏ qua); `TransferService.transfer(Withdrawable from, Depositable to, ...)` — một method duy nhất.
-  `Main` 8/8 ✅, lesson6 38 test, toàn module 126 test pass.
-- Tiết 2 đã học: ISP, gói béo vs gói nhỏ, ISP–LSP là hai mặt của "gói to", interface = lời hứa / abstract class = code chung,
-  không tách quá tay, không tạo interface phòng xa (chưa có `Settleable`). Chốt bài kiểu 🕵️ Săn bug (lần sau đổi kiểu khác).
-- **Bước tiếp theo: Tiết 3/3 (D — Dependency Inversion)**, bắt đầu từ bước 1. Nội dung đã chốt: rút trước hạn sổ tiết kiệm
-  có kỳ hạn, kể cả **rút một phần** (phần rút ra hưởng lãi không kỳ hạn, phần còn lại giữ lãi suất + ngày đáo hạn cũ — theo
-  Thông tư 04/2022), tách `InterestPolicy` rồi "cắm" vào `TermDepositAccount`.
-- **Retro lần đầu tới hạn** (sau 2–3 tiết): làm 5 phút ở đầu hoặc cuối Tiết 3.
+- **Cập nhật 29/12/2026.** ✅ Xong **Bài 6 (SOLID L,I,D)**, ticket ACC-06: Tiết 1 L — Liskov (07/12), Tiết 2 I — ISP (14/12),
+  Tiết 3 D — Dependency Inversion (29/12). **Đã merge vào master** (rebase + fast-forward).
+- Code `lesson6`: `Account` (id/customer/balance + `protected final increaseBalance/decreaseBalance`);
+  `Depositable` + `Withdrawable`; `TransactionalAccount` → `CheckingAccount`, `SavingsAccount`; `LoanRepaymentAccount`;
+  `TransferService.transfer(Withdrawable from, Depositable to, ...)`.
+  Tiết 3 thêm `InterestPolicy` → `SimpleInterest(annualRateBps)`, `VipInterest(base)` (lãi base + quà 200.000);
+  `TermDepositAccount(id, customer, principal, openDate, maturityDate, termPolicy, earlyPolicy)`:
+  `settle(today)` trả gốc + lãi `termPolicy` cho đủ kỳ hạn (openDate → maturityDate, đến muộn không thêm lãi);
+  `withdrawEarly(amount, today)` rút một phần, lãi `earlyPolicy` trên phần rút cho số ngày thực giữ, phần còn lại giữ kỳ hạn,
+  số dư về 0 mới đóng sổ; `withdrawEarly(today)` = rút hết (giữ để không vỡ caller cũ); helper chung `payOut(amount, policy, daysHeld)`.
+  `endOfMonth()` không cộng lãi nữa. `Main` 20 scenario ✅, toàn module 150 test pass.
+- Tiết 3 đã học: DIP — class nghiệp vụ không tự `new` chính sách hay đổi / thứ chạm ra ngoài, nhận interface từ ngoài vào,
+  chỗ `new` dồn về ngoài cùng (`Main`); `new` value object (`LocalDate`, `BigDecimal`) thì vẫn bình thường.
+  Bài học review rút ra: refactor gom code dễ "xóa mà quên chuyển" điều kiện / quên dùng tham số; giữ method public cũ
+  bằng cách forward để không vỡ caller; review phải đối chiếu acceptance criteria (suýt sót yêu cầu rút một phần).
+- **Bước tiếp theo:** (1) 🎮 chốt bài Tiết 3 — gợi ý 🔀 *PO đổi ý*: "rút trước hạn dưới 30 ngày thì mất hết lãi" → mình nói sửa file nào;
+  (2) **Retro lần đầu** (đã tới hạn, 5 phút); (3) bước 7 — trang Notion Bài 6 bổ sung Tiết 3; (4) sang **Bài 7 – Collections** (ACC-07).
 - Học trên web: mình code local + push, Claude fetch về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
 
 ## Backlog (để dành, chưa làm)
