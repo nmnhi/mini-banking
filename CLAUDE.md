@@ -173,7 +173,8 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
   Bài học review rút ra: refactor gom code dễ "xóa mà quên chuyển" điều kiện / quên dùng tham số; giữ method public cũ
   bằng cách forward để không vỡ caller; review phải đối chiếu acceptance criteria (suýt sót yêu cầu rút một phần).
 - Chốt Tiết 3 đã làm (🔀 PO đổi ý: gửi từ 500 triệu cộng 0,5%). Trang Notion Bài 6 đã có đủ Tiết 3.
-- **Bước tiếp theo:** (1) **Retro lần đầu** (đã tới hạn, 5 phút); (2) sang **Bài 7 – Collections** (ACC-07).
+- **Retro lần đầu xong (29/12):** cách học hiện tại đã ổn, giữ nguyên. Retro tiếp sau 2–3 tiết nữa.
+- **Bước tiếp theo:** **Bài 7 – Collections** (ACC-07), bắt đầu từ bước 1.
 - Cách học từ 29/12: Claude dạy trong project "Planning 2027", mình code local + push, Claude lấy code về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
 
 ## Backlog (để dành, chưa làm)
