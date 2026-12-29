@@ -8,7 +8,9 @@ public class Main {
     LocalDate maturity = LocalDate.of(2027, 6, 7);
     CheckingAccount checking = new CheckingAccount("CHK-01", nhi, 0);
     SavingsAccount savings = new SavingsAccount("SAV-01", nhi, 50);
-    TermDepositAccount term = new TermDepositAccount("TD-01", nhi, 100_000_000, maturity, 60);
+    LocalDate openDate = LocalDate.of(2026, 12, 7); // 182 ngày tới 07/06/2027
+    TermDepositAccount term = new TermDepositAccount("TD-01", nhi, 100_000_000,
+            openDate, maturity, new SimpleInterest(600), new SimpleInterest(10));
     TransferService service = new TransferService();
     checking.deposit(10_000_000);
 
@@ -48,12 +50,12 @@ public class Main {
             + (term.getBalance() == 100_000_000 && !term.isSettled() ? "✅" : "❌"));
 
     System.out.println();
-    System.out.println("=== 4. Tất toán đúng ngày đáo hạn → nhận đủ tiền ===");
+    System.out.println("=== 4. Tất toán đúng ngày đáo hạn → nhận gốc + lãi 6%/năm trong 182 ngày ===");
     System.out.println("before: term=" + term.getBalance() + ", settled=" + term.isSettled());
     long payout = term.settle(maturity);
     System.out.println("after : payout=" + payout + ", term=" + term.getBalance() + ", settled=" + term.isSettled());
-    System.out.println("expected: payout=100000000, term=0, settled=true "
-            + (payout == 100_000_000 && term.getBalance() == 0 && term.isSettled() ? "✅" : "❌"));
+    System.out.println("expected: payout=102991780, term=0, settled=true "
+            + (payout == 102_991_780 && term.getBalance() == 0 && term.isSettled() ? "✅" : "❌"));
 
     System.out.println();
     System.out.println("=== 5. Tất toán lần hai → bị từ chối ===");

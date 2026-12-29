@@ -1,24 +1,47 @@
 package com.minibank.lesson6;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class TermDepositAccount extends Account {
+  private final LocalDate openDate;
   private final LocalDate maturityDate;
-  private final long interestRateBps;
+  private final InterestPolicy termPolicy; // giữ đủ kỳ hạn
+  private final InterestPolicy earlyPolicy; // rút trước hạn, used by withdrawEarly (ACC-06 step 3)
   private boolean settled;
 
-  public TermDepositAccount(String id, Customer customer, long principal, LocalDate maturityDate, long interestRateBps) {
+  public TermDepositAccount(String id, Customer customer, long principal,
+                            LocalDate openDate, LocalDate maturityDate,
+                            InterestPolicy termPolicy, InterestPolicy earlyPolicy) {
     super(id, customer);
+    if (principal <= 0) {
+      throw new IllegalArgumentException("Principal must be positive");
+    }
+
+    if (openDate == null) {
+      throw new IllegalArgumentException("Open Date cannot be null");
+    }
     if (maturityDate == null) {
       throw new IllegalArgumentException("Maturity Date cannot be null");
     }
 
-    if (interestRateBps < 0) {
-      throw new IllegalArgumentException("Interest Rate Bps cannot be negative");
+    if (!maturityDate.isAfter(openDate)) {
+      throw new IllegalArgumentException("Maturity date must be after open date");
     }
 
+    if (termPolicy == null) {
+      throw new IllegalArgumentException("Term policy cannot be null");
+    }
+
+    if (earlyPolicy == null) {
+      throw new IllegalArgumentException("Early policy cannot be null");
+    }
+
+    this.openDate = openDate;
     this.maturityDate = maturityDate;
-    this.interestRateBps = interestRateBps;
+    this.termPolicy = termPolicy;
+    this.earlyPolicy = earlyPolicy;
+
     increaseBalance(principal);
     this.settled = false;
   }
@@ -47,20 +70,19 @@ public class TermDepositAccount extends Account {
       throw new IllegalStateException("Not matured until " + maturityDate);
     }
 
-    long payout = getBalance();
-    decreaseBalance(payout);
+    long principal = getBalance();
+    long daysHeld = ChronoUnit.DAYS.between(openDate, maturityDate);
+
+    long interest = termPolicy.calculate(principal, daysHeld);
+
+    decreaseBalance(principal);
     settled = true;
 
-    return payout;
+    return principal + interest;
   }
 
   @Override
   public void endOfMonth() {
-    if (!settled) {
-      long interest = getBalance() * interestRateBps / 10_000;
-      if (interest > 0) {
-        increaseBalance(interest);
-      }
-    }
+    // Interest is paid once at settlement, not monthly
   }
 }
