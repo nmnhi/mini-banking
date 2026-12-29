@@ -142,5 +142,55 @@ public class Main {
       System.out.println("expected: \"base cannot be null\" "
               + ("base cannot be null".equals(e.getMessage()) ? "✅" : "❌"));
     }
+
+    TermDepositAccount early = new TermDepositAccount("TD-02", nhi, 100_000_000,
+            openDate, maturity, new SimpleInterest(600), new SimpleInterest(10));
+    LocalDate after90Days = openDate.plusDays(90); // 07/03/2027
+
+    System.out.println();
+    System.out.println("=== 14. Rút trước hạn sau 90 ngày → chỉ được lãi không kỳ hạn 0.1%/năm ===");
+    System.out.println("before: early=" + early.getBalance() + ", settled=" + early.isSettled());
+    long earlyPayout = early.withdrawEarly(after90Days);
+    System.out.println("after : payout=" + earlyPayout + ", early=" + early.getBalance() + ", settled=" + early.isSettled());
+    System.out.println("expected: payout=100024657, early=0, settled=true "
+            + (earlyPayout == 100_024_657 && early.getBalance() == 0 && early.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 15. Đã rút trước hạn rồi, tới ngày đáo hạn tất toán lại → bị từ chối ===");
+    try {
+      early.settle(maturity);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+      System.out.println("expected: \"Already settled\" "
+              + ("Already settled".equals(e.getMessage()) ? "✅" : "❌"));
+    }
+
+    TermDepositAccount matured = new TermDepositAccount("TD-03", nhi, 100_000_000,
+            openDate, maturity, new SimpleInterest(600), new SimpleInterest(10));
+
+    System.out.println();
+    System.out.println("=== 16. Đã đáo hạn mà vẫn gọi rút trước hạn → bị từ chối, không mất lãi 6% ===");
+    System.out.println("before: matured=" + matured.getBalance() + ", settled=" + matured.isSettled());
+    try {
+      matured.withdrawEarly(maturity);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalStateException e) {
+      System.out.println("rejected: " + e.getMessage());
+    }
+    System.out.println("after : matured=" + matured.getBalance() + ", settled=" + matured.isSettled());
+    System.out.println("expected: matured=100000000, settled=false "
+            + (matured.getBalance() == 100_000_000 && !matured.isSettled() ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 17. Rút trước ngày mở sổ → bị từ chối ===");
+    try {
+      matured.withdrawEarly(openDate.minusDays(1));
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalArgumentException e) {
+      System.out.println("rejected: " + e.getMessage());
+      System.out.println("expected: \"Cannot withdraw before open date\" "
+              + ("Cannot withdraw before open date".equals(e.getMessage()) ? "✅" : "❌"));
+    }
   }
 }
