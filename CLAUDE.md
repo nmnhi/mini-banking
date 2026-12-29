@@ -152,13 +152,13 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
   `settle(today)` trả gốc + lãi `termPolicy` cho đủ kỳ hạn (openDate → maturityDate, đến muộn không thêm lãi);
   `withdrawEarly(amount, today)` rút một phần, lãi `earlyPolicy` trên phần rút cho số ngày thực giữ, phần còn lại giữ kỳ hạn,
   số dư về 0 mới đóng sổ; `withdrawEarly(today)` = rút hết (giữ để không vỡ caller cũ); helper chung `payOut(amount, policy, daysHeld)`.
-  `endOfMonth()` không cộng lãi nữa. `Main` 20 scenario ✅, toàn module 150 test pass.
+  `endOfMonth()` không cộng lãi nữa. `Main` 19/19 ✅, toàn module 150 test pass.
 - Tiết 3 đã học: DIP — class nghiệp vụ không tự `new` chính sách hay đổi / thứ chạm ra ngoài, nhận interface từ ngoài vào,
   chỗ `new` dồn về ngoài cùng (`Main`); `new` value object (`LocalDate`, `BigDecimal`) thì vẫn bình thường.
   Bài học review rút ra: refactor gom code dễ "xóa mà quên chuyển" điều kiện / quên dùng tham số; giữ method public cũ
   bằng cách forward để không vỡ caller; review phải đối chiếu acceptance criteria (suýt sót yêu cầu rút một phần).
-- **Bước tiếp theo:** (1) 🎮 chốt bài Tiết 3 — gợi ý 🔀 *PO đổi ý*: "rút trước hạn dưới 30 ngày thì mất hết lãi" → mình nói sửa file nào;
-  (2) **Retro lần đầu** (đã tới hạn, 5 phút); (3) bước 7 — trang Notion Bài 6 bổ sung Tiết 3; (4) sang **Bài 7 – Collections** (ACC-07).
+- Chốt Tiết 3 đã làm (🔀 PO đổi ý: gửi từ 500 triệu cộng 0,5%). Trang Notion Bài 6 đã có đủ Tiết 3.
+- **Bước tiếp theo:** (1) **Retro lần đầu** (đã tới hạn, 5 phút); (2) sang **Bài 7 – Collections** (ACC-07).
 - Học trên web: mình code local + push, Claude fetch về review; Claude có push test lên branch thì mình `git pull --rebase` trước khi push.
 
 ## Backlog (để dành, chưa làm)
