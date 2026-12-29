@@ -189,4 +189,4 @@ javac -d /tmp/out account-service/src/main/java/com/minibank/lesson4/*.java && j
   bấm "Chuyển"; server lưu key → kết quả; trùng key đã xong → trả lại kết quả cũ; trùng key đang chạy → 409.
   (Lock theo tài khoản không đủ: retry tới sau khi lần 1 xong vẫn lọt, và chặn nhầm 2 giao dịch hợp lệ.)
 - **Tái tục sổ tiết kiệm khi đáo hạn** (từ ACC-06): khách không tất toán thì sổ tự gia hạn thêm một kỳ theo lãi suất
-  tại thời điểm tái tục. Hiện `TermDepositAccount` sau đáo hạn vẫn cộng lãi có kỳ hạn mỗi tháng (chấp nhận tạm).
+  tại thời điểm tái tục. Hiện tất toán muộn chỉ trả lãi đủ kỳ hạn, ngày quá hạn không có lãi (chấp nhận tạm).
