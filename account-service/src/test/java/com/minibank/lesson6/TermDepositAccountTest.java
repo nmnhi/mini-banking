@@ -9,11 +9,34 @@ import org.junit.jupiter.api.Test;
 // Test do Claude tự sinh theo quy ước; sẽ ôn lại sau khi xong các session
 class TermDepositAccountTest {
 
+  /** Fake policy: always returns a fixed interest and records what it was asked. */
+  static class RecordingInterestPolicy implements InterestPolicy {
+    private final long fixedInterest;
+    long lastPrincipal = -1;
+    long lastDaysHeld = -1;
+    int calls = 0;
+
+    RecordingInterestPolicy(long fixedInterest) {
+      this.fixedInterest = fixedInterest;
+    }
+
+    @Override
+    public long calculate(long principal, long daysHeld) {
+      lastPrincipal = principal;
+      lastDaysHeld = daysHeld;
+      calls++;
+      return fixedInterest;
+    }
+  }
+
   private final Customer customer = new Customer("a@minibank.vn", "A", "0901000001");
-  private final LocalDate maturity = LocalDate.of(2027, 6, 7);
+  private final LocalDate openDate = LocalDate.of(2026, 12, 7);
+  private final LocalDate maturity = LocalDate.of(2027, 6, 7); // 182 days later
+  private final RecordingInterestPolicy termPolicy = new RecordingInterestPolicy(1_000);
+  private final RecordingInterestPolicy earlyPolicy = new RecordingInterestPolicy(10);
 
   private TermDepositAccount deposit(long principal) {
-    return new TermDepositAccount("TD-1", customer, principal, maturity, 60);
+    return new TermDepositAccount("TD-1", customer, principal, openDate, maturity, termPolicy, earlyPolicy);
   }
 
   @Test
@@ -26,12 +49,42 @@ class TermDepositAccountTest {
   }
 
   @Test
-  void open_invalidInput_throws() {
-    assertThatThrownBy(() -> deposit(0)).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, null, 60))
+  void open_invalidPrincipal_throws() {
+    assertThatThrownBy(() -> deposit(0))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Principal must be positive");
+    assertThatThrownBy(() -> deposit(-1_000))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Principal must be positive");
+  }
+
+  @Test
+  void open_nullDates_throws() {
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, null, maturity, termPolicy, earlyPolicy))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Open Date cannot be null");
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, openDate, null, termPolicy, earlyPolicy))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Maturity Date cannot be null");
+  }
+
+  @Test
+  void open_maturityNotAfterOpenDate_throws() {
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, openDate, openDate, termPolicy, earlyPolicy))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Maturity date must be after open date");
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, maturity, openDate, termPolicy, earlyPolicy))
         .isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, maturity, -1))
-        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void open_nullPolicies_throws() {
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, openDate, maturity, null, earlyPolicy))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Term policy cannot be null");
+    assertThatThrownBy(() -> new TermDepositAccount("TD-1", customer, 1_000, openDate, maturity, termPolicy, null))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Early policy cannot be null");
   }
 
   @Test
@@ -63,25 +116,51 @@ class TermDepositAccountTest {
         .hasMessage("Not matured until " + maturity);
     assertThat(term.getBalance()).isEqualTo(100_000_000);
     assertThat(term.isSettled()).isFalse();
+    assertThat(termPolicy.calls).isZero();
   }
 
   @Test
-  void settle_onMaturityDay_paysAllAndCloses() {
+  void settle_onMaturityDay_paysPrincipalPlusPolicyInterest() {
     TermDepositAccount term = deposit(100_000_000);
 
     long payout = term.settle(maturity);
 
-    assertThat(payout).isEqualTo(100_000_000);
+    assertThat(payout).isEqualTo(100_001_000);
     assertThat(term.getBalance()).isZero();
     assertThat(term.isSettled()).isTrue();
   }
 
   @Test
-  void settle_includesAccruedInterest() {
-    TermDepositAccount term = deposit(100_000_000); // 0.6%/month
-    term.endOfMonth();
+  void settle_asksTermPolicyWithPrincipalAndFullTermDays() {
+    deposit(100_000_000).settle(maturity);
 
-    assertThat(term.settle(maturity)).isEqualTo(100_600_000);
+    assertThat(termPolicy.calls).isEqualTo(1);
+    assertThat(termPolicy.lastPrincipal).isEqualTo(100_000_000);
+    assertThat(termPolicy.lastDaysHeld).isEqualTo(182);
+    assertThat(earlyPolicy.calls).isZero();
+  }
+
+  @Test
+  void settle_late_stillCountsOnlyTermDays() {
+    deposit(100_000_000).settle(maturity.plusDays(10));
+
+    assertThat(termPolicy.lastDaysHeld).isEqualTo(182);
+  }
+
+  @Test
+  void settle_withRealSimpleInterest_6PercentFor182Days() {
+    TermDepositAccount term = new TermDepositAccount("TD-1", customer, 100_000_000, openDate, maturity,
+        new SimpleInterest(600), new SimpleInterest(10));
+
+    assertThat(term.settle(maturity)).isEqualTo(102_991_780);
+  }
+
+  @Test
+  void settle_withVipInterest_addsGift() {
+    TermDepositAccount term = new TermDepositAccount("TD-1", customer, 100_000_000, openDate, maturity,
+        new VipInterest(new SimpleInterest(600)), new SimpleInterest(10));
+
+    assertThat(term.settle(maturity)).isEqualTo(103_191_780);
   }
 
   @Test
@@ -92,6 +171,18 @@ class TermDepositAccountTest {
     assertThatThrownBy(() -> term.settle(maturity.plusDays(1)))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("Already settled");
+    assertThat(termPolicy.calls).isEqualTo(1);
+  }
+
+  @Test
+  void endOfMonth_doesNotAddInterest() {
+    TermDepositAccount term = deposit(100_000_000);
+
+    term.endOfMonth();
+    term.endOfMonth();
+
+    assertThat(term.getBalance()).isEqualTo(100_000_000);
+    assertThat(termPolicy.calls).isZero();
   }
 
   @Test
