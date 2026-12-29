@@ -70,10 +70,28 @@ public class TermDepositAccount extends Account {
       throw new IllegalStateException("Not matured until " + maturityDate);
     }
 
-    long principal = getBalance();
-    long daysHeld = ChronoUnit.DAYS.between(openDate, maturityDate);
+    return close(termPolicy, ChronoUnit.DAYS.between(openDate, maturityDate));
+  }
 
-    long interest = termPolicy.calculate(principal, daysHeld);
+  public long withdrawEarly(LocalDate today) {
+    if (settled) {
+      throw new IllegalStateException("Already settled");
+    }
+
+    if (isMatured(today)) {
+      throw new IllegalStateException("Already matured, use settle");
+    }
+
+    if (today.isBefore(openDate)) {
+      throw new IllegalArgumentException("Cannot withdraw before open date");
+    }
+
+    return close(earlyPolicy, ChronoUnit.DAYS.between(openDate, today));
+  }
+
+  private long close(InterestPolicy policy, long daysHeld) {
+    long principal = getBalance();
+    long interest = policy.calculate(principal, daysHeld);
 
     decreaseBalance(principal);
     settled = true;
