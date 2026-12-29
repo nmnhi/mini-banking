@@ -104,5 +104,41 @@ public class Main {
       System.out.println("❌ Không được ném lỗi, nhưng lại nhận: " + e.getMessage());
     }
     // service.transfer(loan, momChecking, 1_000_000, 0);  // ❌ LoanRepaymentAccount cannot be converted to Withdrawable
+
+    InterestPolicy simple = new SimpleInterest(600); // 6%/năm
+
+    System.out.println();
+    System.out.println("=== 10. Lãi thường: gửi 70.000.000 trong 182 ngày, 6%/năm ===");
+    long simpleInterest = simple.calculate(70_000_000, 182);
+    System.out.println("after : interest=" + simpleInterest);
+    System.out.println("expected: interest=2094246 " + (simpleInterest == 2_094_246 ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 11. Lãi VIP: lãi thường + quà 200.000 ===");
+    long vipInterest = new VipInterest(simple).calculate(70_000_000, 182);
+    System.out.println("after : interest=" + vipInterest);
+    System.out.println("expected: interest=2294246 " + (vipInterest == 2_294_246 ? "✅" : "❌"));
+
+    System.out.println();
+    System.out.println("=== 12. Lãi suất âm → bị từ chối ===");
+    try {
+      new SimpleInterest(-100);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalArgumentException e) {
+      System.out.println("rejected: " + e.getMessage());
+      System.out.println("expected: \"Annual Rate Bps must not be negative\" "
+              + ("Annual Rate Bps must not be negative".equals(e.getMessage()) ? "✅" : "❌"));
+    }
+
+    System.out.println();
+    System.out.println("=== 13. VIP không có công thức lãi gốc (null) → bị từ chối ===");
+    try {
+      new VipInterest(null);
+      System.out.println("❌ Lẽ ra phải bị từ chối");
+    } catch (IllegalArgumentException e) {
+      System.out.println("rejected: " + e.getMessage());
+      System.out.println("expected: \"base cannot be null\" "
+              + ("base cannot be null".equals(e.getMessage()) ? "✅" : "❌"));
+    }
   }
 }
